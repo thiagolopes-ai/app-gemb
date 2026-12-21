@@ -497,7 +497,7 @@ table.tabela-horario td:last-child{white-space:normal}
 </head>
 <body>
 <div class="moldura">
-  <div class="faixa-demo">Protótipo para avaliação — conteúdo de demonstração</div>
+  <div class="faixa-demo" id="faixaOrigem">Versão de testes · lendo as planilhas da casa…</div>
 
   <header class="topo">
     <div class="marca">
@@ -1555,16 +1555,28 @@ function conteudoGuardado(){
   try{ return JSON.parse(localStorage.getItem(GUARDA) || 'null'); }catch(e){ return null; }
 }
 
+/* A faixa do topo diz de onde veio o que está na tela. Serve para a casa
+   saber, de relance, se o que escreveu na planilha já chegou ao aplicativo. */
+function marcarOrigem(origem){
+  const f = document.getElementById('faixaOrigem');
+  if(!f) return;
+  if(origem === 'planilha')      f.textContent = 'Versão de testes · conteúdo vindo das planilhas da casa';
+  else if(origem === 'guardado') f.textContent = 'Versão de testes · mostrando o último conteúdo recebido';
+  else                           f.textContent = 'Versão de testes · não foi possível ler as planilhas agora';
+}
+
 async function sincronizar(){
   const guardado = conteudoGuardado();
-  if(guardado){ aplicarConteudo(guardado); rotear(); }
+  if(guardado){ aplicarConteudo(guardado); marcarOrigem('guardado'); rotear(); }
   try{
     const novo = await buscarConteudo(agora().toISOString().slice(0,10));
     aplicarConteudo(novo);
     guardarConteudo(novo);
+    marcarOrigem('planilha');
     rotear();
   }catch(e){
     /* sem rede ou planilha fora do ar: fica o que já estava na tela */
+    marcarOrigem(guardado ? 'guardado' : 'reserva');
   }
 }
 

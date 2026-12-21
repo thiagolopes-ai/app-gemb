@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GEMB — Grupo Espírita Manoel Bento (Modelo 2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   MODELO 2 — "Estrutural"
+   Diferenças de projeto em relação ao Modelo 1:
+   - Tipografia Atkinson Hyperlegible (criada para leitores com baixa visão)
+   - Controles de letra e contraste SEMPRE visíveis, sem painel escondido
+   - Navegação por duas portas apenas: Início e Menu (tela cheia em lista)
+   - Leitura em voz alta de qualquer tela
+   - Lembretes por interruptor, sem cadastro e sem login
+   - Cartões com borda de 2px, cantos retos: leitura por estrutura, não por sombra
+   ========================================================================= */
+:root{
+  --esc: 1;
+  --fundo: #FFFFFF;
+  --fundo2: #EFF3F7;
+  --azul: #0A3A66;
+  --azul2: #06294A;
+  --azul-claro: #DCE9F5;
+  --tinta: #14171A;
+  --tinta2: #464C52;
+  --linha: #C3CCD5;
+  --verde: #1F6141;
+  --verde-claro: #E3F0E9;
+  --ambar: #8A4B04;
+  --ambar-claro: #FBEEDC;
+  --r: 8px;
+}
+body.alto-contraste{
+  --fundo:#FFFFFF; --fundo2:#FFFFFF; --tinta:#000000; --tinta2:#000000;
+  --linha:#000000; --azul:#00264D; --azul2:#00264D; --azul-claro:#FFFFFF;
+  --verde:#0B3D26; --verde-claro:#FFFFFF; --ambar:#5E3200; --ambar-claro:#FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:#CFD8E2;
+  font-family:'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size:calc(20px * var(--esc));
+  line-height:1.6;
+  color:var(--tinta);
+  display:flex;justify-content:center;min-height:100vh;
+}
+.tela{
+  width:100%;max-width:450px;background:var(--fundo);
+  min-height:100vh;display:flex;flex-direction:column;position:relative;
+  border-left:1px solid #AEBAC6;border-right:1px solid #AEBAC6;
+}
+@media(min-width:900px){ body{padding:24px 0} .tela{min-height:calc(100vh - 48px)} }
+
+.demo{
+  background:var(--ambar-claro);color:var(--ambar);font-size:.7em;font-weight:700;
+  text-align:center;padding:7px 12px;border-bottom:2px solid var(--linha);
+}
+
+/* ---------- Cabeçalho com controles sempre visíveis ---------- */
+header{
+  background:var(--fundo);border-bottom:3px solid var(--azul);
+  position:sticky;top:0;z-index:40;
+}
+.nome{
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  padding:12px 16px 8px;
+}
+.nome b{font-size:1.02em;font-weight:700;color:var(--azul);line-height:1.2}
+.nome span{font-size:.7em;color:var(--tinta2)}
+.controles{
+  display:flex;gap:8px;padding:0 16px 12px;align-items:stretch;
+}
+.controles button{
+  flex:1;min-height:52px;border:2px solid var(--linha);background:var(--fundo);
+  border-radius:var(--r);cursor:pointer;font-family:inherit;color:var(--tinta);
+  font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:border-color .15s ease, background .15s ease;
+}
+.controles button:hover{border-color:var(--azul)}
+.controles button:focus-visible{outline:4px solid var(--azul);outline-offset:2px}
+.controles button.on{border-color:var(--azul);background:var(--azul-claro);color:var(--azul2)}
+.controles .rot{font-size:.62em;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.controles .aMenor{font-size:.76em}
+.controles .aMaior{font-size:1.14em}
+
+/* ---------- Barra de volta ---------- */
+.volta{background:var(--fundo2);border-bottom:2px solid var(--linha);padding:6px 10px}
+.volta button{
+  background:none;border:none;font-family:inherit;font-size:.92em;font-weight:700;
+  color:var(--azul);min-height:52px;padding:0 10px;border-radius:var(--r);
+  cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+}
+.volta button:hover{background:var(--azul-claro)}
+.volta button:focus-visible{outline:4px solid var(--azul);outline-offset:1px}
+
+main{flex:1;padding:18px 16px 130px}
+
+/* ---------- Tipos de bloco ---------- */
+h2.tit{font-size:1.5em;font-weight:700;line-height:1.22;margin-bottom:8px;color:var(--tinta)}
+p.sub{color:var(--tinta2);font-size:.9em;margin-bottom:20px;line-height:1.5}
+h3.sec{
+  font-size:.74em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--azul);margin:28px 0 10px;padding-bottom:6px;
+  border-bottom:2px solid var(--linha);
+}
+h3.sec:first-of-type{margin-top:0}
+
+.bloco{
+  border:2px solid var(--linha);border-radius:var(--r);
+  padding:16px;margin-bottom:12px;background:var(--fundo);
+}
+.bloco.azul{border-color:var(--azul);background:var(--azul-claro)}
+.bloco.verde{border-color:var(--verde);background:var(--verde-claro)}
+.bloco.ambar{border-color:var(--ambar);background:var(--ambar-claro)}
+
+/* ---------- Faixa "agora" ---------- */
+.agora{
+  border:3px solid var(--azul);border-radius:var(--r);
+  background:var(--fundo);margin-bottom:16px;overflow:hidden;
+}
+.agora .cab{
+  background:var(--azul);color:#fff;padding:10px 16px;
+  font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.09em;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.agora .corpo{padding:16px}
+.agora .dataHoje{font-size:1.02em;font-weight:700;margin-bottom:4px}
+.agora .relogio{font-size:.86em;color:var(--tinta2);margin-bottom:14px}
+.linha-estado{
+  display:flex;align-items:center;gap:10px;padding:10px 0;
+  border-top:2px solid var(--linha);font-size:.92em;
+}
+.linha-estado:first-of-type{border-top:none;padding-top:0}
+.marca{
+  flex-shrink:0;font-size:.68em;font-weight:700;padding:4px 9px;border-radius:5px;
+  text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;
+}
+.marca.sim{background:var(--verde);color:#fff}
+.marca.nao{background:var(--fundo2);color:var(--tinta2);border:2px solid var(--linha)}
+
+/* ---------- Palestra do dia ---------- */
+.palestra-hoje{
+  border:2px solid var(--linha);border-radius:var(--r);padding:0;margin-bottom:10px;
+  overflow:hidden;display:flex;
+}
+.palestra-hoje .hora{
+  background:var(--azul);color:#fff;padding:14px 12px;min-width:86px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:700;flex-shrink:0;
+}
+.palestra-hoje .hora b{font-size:1.24em;line-height:1.1}
+.palestra-hoje .hora small{font-size:.58em;text-transform:uppercase;letter-spacing:.07em;opacity:.9;margin-top:3px}
+.palestra-hoje.passou .hora{background:var(--fundo2);color:var(--tinta2);border-right:2px solid var(--linha)}
+.palestra-hoje .info{padding:12px 14px;flex:1;min-width:0}
+.palestra-hoje .tema{font-weight:700;font-size:.98em;line-height:1.3;margin-bottom:5px}
+.palestra-hoje .quem{font-size:.8em;color:var(--tinta2);line-height:1.45}
+
+/* ---------- Frase ---------- */
+.frase{
+  border:2px solid var(--linha);border-left:10px solid var(--azul);
+  border-radius:var(--r);padding:18px 16px;margin-bottom:12px;background:var(--fundo2);
+}
+.frase q{font-size:1.1em;font-weight:700;line-height:1.45;display:block;margin-bottom:10px;quotes:'“' '”'}
+.frase .fonte{font-size:.76em;color:var(--tinta2);font-weight:700}
+
+/* ---------- Botões ---------- */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  min-height:60px;border-radius:var(--r);cursor:pointer;font-family:inherit;
+  font-size:1em;font-weight:700;padding:0 16px;border:2px solid transparent;
+  transition:background .15s ease, transform .12s ease;margin-bottom:10px;
+}
+.btn:active{transform:scale(.99)}
+.btn:focus-visible{outline:4px solid var(--azul);outline-offset:3px}
+.btn.cheio{background:var(--azul);color:#fff}
+.btn.cheio:hover{background:var(--azul2)}
+.btn.vazio{background:var(--fundo);color:var(--azul);border-color:var(--azul)}
+.btn.vazio:hover{background:var(--azul-claro)}
+.btn.ouvir{background:var(--fundo);color:var(--verde);border-color:var(--verde)}
+.btn.ouvir:hover{background:var(--verde-claro)}
+
+/* ---------- Menu em lista ---------- */
+.lista-menu{border-top:2px solid var(--linha)}
+.item-menu{
+  width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+  padding:18px 6px;min-height:78px;background:none;border:none;
+  border-bottom:2px solid var(--linha);cursor:pointer;font-family:inherit;
+  color:var(--tinta);font-size:1em;transition:background .15s ease;
+}
+.item-menu:hover{background:var(--azul-claro)}
+.item-menu:focus-visible{outline:4px solid var(--azul);outline-offset:-4px}
+.item-menu .ic{
+  flex-shrink:0;width:52px;height:52px;border:2px solid var(--azul);border-radius:var(--r);
+  display:grid;place-items:center;color:var(--azul);background:var(--fundo);
+}
+.item-menu .txt{flex:1;min-width:0}
+.item-menu .txt b{display:block;font-weight:700;font-size:1.02em;line-height:1.25}
+.item-menu .txt small{display:block;color:var(--tinta2);font-size:.76em;line-height:1.4;margin-top:2px}
+.item-menu .seta{flex-shrink:0;color:var(--azul)}
+
+/* ---------- Tabelas de horário ---------- */
+table.hor{width:100%;border-collapse:collapse;font-size:.92em}
+table.hor td{padding:12px 0;border-top:2px solid var(--linha);vertical-align:top}
+table.hor tr:first-child td{border-top:none}
+table.hor td:first-child{font-weight:700;padding-right:14px}
+table.hor td:last-child{text-align:right;white-space:nowrap}
+
+/* ---------- Passos ---------- */
+ol.passos{list-style:none;counter-reset:n}
+ol.passos li{counter-increment:n;display:flex;gap:14px;margin-bottom:18px}
+ol.passos li::before{
+  content:counter(n);flex-shrink:0;width:42px;height:42px;border-radius:var(--r);
+  background:var(--azul);color:#fff;display:grid;place-items:center;
+  font-weight:700;font-size:.98em;
+}
+ol.passos li b{display:block;font-size:1em;margin-bottom:3px}
+ol.passos li span{font-size:.9em;color:var(--tinta2);line-height:1.55}
+
+/* ---------- Perguntas ---------- */
+.pergunta{border-top:2px solid var(--linha);padding:14px 0}
+.pergunta:first-child{border-top:none;padding-top:0}
+.pergunta b{display:block;margin-bottom:4px}
+.pergunta span{color:var(--tinta2);font-size:.9em}
+
+/* ---------- PIX ---------- */
+.pix{
+  border:3px dashed var(--azul);border-radius:var(--r);padding:18px 14px;
+  text-align:center;margin-bottom:12px;background:var(--fundo2);
+}
+.pix small{
+  display:block;font-size:.7em;font-weight:700;text-transform:uppercase;
+  letter-spacing:.09em;color:var(--tinta2);margin-bottom:8px;
+}
+.pix code{font-family:inherit;font-size:1.1em;font-weight:700;word-break:break-all}
+
+/* ---------- Interruptores de lembrete ---------- */
+.switch{
+  display:flex;align-items:center;gap:14px;width:100%;
+  border:2px solid var(--linha);border-radius:var(--r);
+  padding:14px;margin-bottom:10px;background:var(--fundo);
+  cursor:pointer;font-family:inherit;font-size:1em;text-align:left;color:var(--tinta);
+}
+.switch:hover{border-color:var(--azul)}
+.switch:focus-visible{outline:4px solid var(--azul);outline-offset:2px}
+.switch .cx{
+  flex-shrink:0;width:40px;height:40px;border:3px solid var(--linha);border-radius:6px;
+  display:grid;place-items:center;color:#fff;background:var(--fundo);
+}
+.switch.on .cx{background:var(--verde);border-color:var(--verde)}
+.switch .cx svg{opacity:0}
+.switch.on .cx svg{opacity:1}
+.switch .t{flex:1}
+.switch .t b{display:block;font-weight:700;line-height:1.3}
+.switch .t small{display:block;color:var(--tinta2);font-size:.78em;margin-top:2px;line-height:1.4}
+.switch .estadoTxt{
+  flex-shrink:0;font-size:.68em;font-weight:700;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--tinta2);
+}
+.switch.on .estadoTxt{color:var(--verde)}
+
+/* ---------- Matérias ---------- */
+.materia{
+  width:100%;text-align:left;border:2px solid var(--linha);border-radius:var(--r);
+  padding:16px;margin-bottom:10px;background:var(--fundo);cursor:pointer;
+  font-family:inherit;font-size:1em;color:var(--tinta);
+}
+.materia:hover{border-color:var(--azul)}
+.materia:focus-visible{outline:4px solid var(--azul);outline-offset:2px}
+.materia b{display:block;font-size:1.02em;line-height:1.3;margin-bottom:6px}
+.materia p{font-size:.86em;color:var(--tinta2);line-height:1.5}
+.materia .vai{margin-top:10px;color:var(--azul);font-weight:700;font-size:.84em}
+.texto p{margin-bottom:16px;line-height:1.7;font-size:.98em}
+.texto h4{font-size:1.06em;font-weight:700;margin:24px 0 8px}
+
+/* ---------- Rodapé de contato ---------- */
+.contato{
+  border:2px solid var(--linha);border-radius:var(--r);padding:16px;
+  margin-top:28px;background:var(--fundo2);
+}
+.contato b{display:block;font-size:1em;margin-bottom:8px}
+.contato p{font-size:.88em;color:var(--tinta2);line-height:1.6;margin-bottom:12px}
+.contato a{color:var(--azul);font-weight:700}
+
+/* ---------- Duas portas ---------- */
+nav.portas{
+  position:fixed;bottom:0;left:0;right:0;margin:0 auto;width:100vw;max-width:450px;box-sizing:border-box;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  background:var(--fundo);border-top:3px solid var(--azul);z-index:50;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav.portas button{
+  background:none;border:none;cursor:pointer;font-family:inherit;
+  min-height:80px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;color:var(--tinta2);font-size:.82em;font-weight:700;
+}
+nav.portas button+button{border-left:2px solid var(--linha)}
+nav.portas button.ativa{background:var(--azul);color:#fff}
+nav.portas button:focus-visible{outline:4px solid var(--azul);outline-offset:-4px}
+
+/* ---------- Aviso flutuante ---------- */
+.aviso{
+  position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--tinta);color:#fff;padding:14px 22px;border-radius:var(--r);
+  font-weight:700;font-size:.9em;z-index:200;opacity:0;pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease;max-width:88%;text-align:center;
+}
+.aviso.ver{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- Telas muito estreitas (iPhone SE antigo e similares) ---------- */
+@media(max-width:370px){
+  .marca{font-size:.6em;padding:3px 7px;letter-spacing:.02em}
+  .linha-estado{gap:8px}
+  .palestra-hoje .hora{min-width:74px;padding:12px 8px}
+  main{padding-left:12px;padding-right:12px}
+  .item-menu{gap:10px}
+  .item-menu .ic{width:46px;height:46px}
+}
+
+/* ---------- Nada pode empurrar a largura da tela ---------- */
+.contato p, .contato a{overflow-wrap:anywhere}
+.contato a{display:inline-block;padding:3px 0}
+nav.portas{overflow:hidden}
+nav.portas button{min-width:0;padding-left:4px;padding-right:4px}
+nav.portas button span,nav.portas button{overflow-wrap:anywhere}
+.frase q, .texto p, .bloco p{overflow-wrap:anywhere}
+
+/* ---------- Robustez: nada estoura a tela, nem com a letra no maximo ---------- */
+.switch{flex-wrap:wrap}
+.switch .estadoTxt{margin-left:auto}
+.switch .t{min-width:0}
+table.hor{table-layout:fixed}
+table.hor td{overflow-wrap:anywhere}
+table.hor td:last-child{white-space:normal}
+.marca{white-space:normal}
+.palestra-hoje .info{min-width:0}
+
+@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="tela">
+  <div class="demo">Modelo 2 — protótipo para avaliação · conteúdo de demonstração</div>
+
+  <header>
+    <div class="nome">
+      <b>Grupo Espírita Manoel Bento</b>
+      <span>Santana · São Paulo</span>
+    </div>
+    <div class="controles">
+      <button onclick="mudarLetra(-1)" aria-label="Diminuir o tamanho da letra">
+        <span class="aMenor">A</span><span class="rot">Menor</span>
+      </button>
+      <button onclick="mudarLetra(1)" aria-label="Aumentar o tamanho da letra">
+        <span class="aMaior">A</span><span class="rot">Maior</span>
+      </button>
+      <button id="btnContraste" onclick="trocarContraste()" aria-label="Ativar ou desativar o alto contraste">
+        <span class="rot">Contraste</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="barraVolta"></div>
+  <main id="conteudo"></main>
+
+  <nav class="portas" aria-label="Navegação principal">
+    <button id="portaInicio" onclick="ir('inicio')">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      Início
+    </button>
+    <button id="portaMenu" onclick="ir('menu')">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+  </nav>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================================
+   Dados de demonstração. Na versão final vêm da planilha da secretaria.
+   ========================================================================= */
+const D = {
+  palestras:[
+    {d:'2026-09-24',h:'10:00',tema:'A prova e o merecimento',livro:'O Livro dos Espíritos, parte 3',quem:'Dulce Amorim'},
+    {d:'2026-09-24',h:'14:00',tema:'Amar o próximo como a si mesmo',livro:'O Evangelho segundo o Espiritismo, cap. XI',quem:'Hamilton Vieira'},
+    {d:'2026-09-24',h:'19:30',tema:'A gratidão como exercício diário',livro:'O Evangelho segundo o Espiritismo, cap. XXV',quem:'Ivan Bocaiúva',amarelo:true},
+    {d:'2026-09-25',h:'14:00',tema:'O bem e o mal dentro de nós',livro:'O Livro dos Espíritos, parte 3',quem:'Sônia Rebouças'},
+    {d:'2026-09-25',h:'19:30',tema:'Evangelho no lar: por onde começar',livro:'O Evangelho segundo o Espiritismo, cap. XVII',quem:'Célia Marques'},
+    {d:'2026-09-28',h:'14:00',tema:'Deixai vir a mim as criancinhas',livro:'O Evangelho segundo o Espiritismo, cap. VIII',quem:'Sônia Rebouças'},
+    {d:'2026-09-28',h:'19:30',tema:'A influência dos Espíritos em nossa vida',livro:'O Livro dos Médiuns, parte 2',quem:'Otávio Prestes'},
+    {d:'2026-09-29',h:'10:00',tema:'Fé raciocinada',livro:'O Evangelho segundo o Espiritismo, cap. XIX',quem:'Célia Marques'},
+    {d:'2026-09-29',h:'14:00',tema:'O bem que se faz em silêncio',livro:'O Evangelho segundo o Espiritismo, cap. XIII',quem:'Marlene Figueiredo'},
+    {d:'2026-09-29',h:'19:30',tema:'Esperança nos dias escuros',livro:'O Evangelho segundo o Espiritismo, cap. V',quem:'Wilson Tanaka',amarelo:true},
+    {d:'2026-09-30',h:'14:00',tema:'Humildade e orgulho',livro:'O Evangelho segundo o Espiritismo, cap. VII',quem:'Reinaldo Bastos'},
+    {d:'2026-09-30',h:'19:30',tema:'O trabalho do médium esclarecido',livro:'O Livro dos Médiuns, parte 2',quem:'Neusa Trindade'},
+    {d:'2026-10-01',h:'10:00',tema:'A lei do trabalho',livro:'O Livro dos Espíritos, parte 3',quem:'Reinaldo Bastos'},
+    {d:'2026-10-01',h:'14:00',tema:'A caridade que não humilha',livro:'O Evangelho segundo o Espiritismo, cap. XIII',quem:'Célia Marques'},
+    {d:'2026-10-01',h:'19:30',tema:'Reencarnação: a justiça de Deus',livro:'O Livro dos Espíritos, parte 2',quem:'Hamilton Vieira'},
+    {d:'2026-10-02',h:'14:00',tema:'O perdão das ofensas',livro:'O Evangelho segundo o Espiritismo, cap. X',quem:'Neusa Trindade'},
+    {d:'2026-10-02',h:'19:30',tema:'A família como escola da alma',livro:'O Livro dos Espíritos, parte 4',quem:'Ivan Bocaiúva'}
+  ],
+  frases:[
+    {t:'Fora da caridade não há salvação.',f:'Allan Kardec · O Evangelho segundo o Espiritismo, cap. XV'},
+    {t:'Nascer, morrer, renascer ainda e progredir sem cessar, tal é a lei.',f:'Allan Kardec'},
+    {t:'Todo efeito inteligente tem uma causa inteligente.',f:'Allan Kardec · O Livro dos Espíritos'},
+    {t:'Amai-vos uns aos outros.',f:'Evangelho de Jesus · João, 13:34'},
+    {t:'Trabalho, solidariedade e tolerância.',f:'Lema do movimento espírita brasileiro'}
+  ],
+  servicos:[
+    {n:'Secretaria',d:'Informações, matrículas e atendimento geral.',
+     h:[{dias:[1,2,3,4,5],de:'08:00',ate:'12:00'},{dias:[1,2,3,4,5],de:'13:00',ate:'17:00'},{dias:[1,2,3,4,5],de:'18:00',ate:'21:00'}],
+     txt:'Segunda a sexta · 8h às 12h, 13h às 17h e 18h às 21h'},
+    {n:'Biblioteca',d:'Mais de mil livros. Empréstimo gratuito com RG, por 14 dias, renovável por mais 14.',
+     h:[{dias:[1,2,3,4,5],de:'13:30',ate:'16:30'},{dias:[1,2,3,4,5],de:'18:00',ate:'20:00'}],
+     txt:'Segunda a sexta · 13h30 às 16h30 e 18h às 20h',conf:true},
+    {n:'Bazar e Livraria',d:'Roupas, utensílios e obras da doutrina.',
+     h:[{dias:[1,2,3,4,5],de:'13:30',ate:'17:00'},{dias:[1,2,3,4,5],de:'18:00',ate:'19:30'}],
+     txt:'Segunda a sexta · 13h30 às 17h e 18h às 19h30'},
+    {n:'Café',d:'Espaço de convivência entre as atividades.',
+     h:[{dias:[1,2,3,4,5],de:'13:00',ate:'17:00'},{dias:[1,2,3,4,5],de:'18:00',ate:'20:00'}],
+     txt:'Segunda a sexta · 13h às 17h e 18h às 20h'},
+    {n:'Assistência Social',d:'Atendimento a famílias e a pessoas em situação de rua. Presencial, sem agendamento.',
+     h:[{dias:[6],de:'08:00',ate:'11:00'}],
+     txt:'Sábados · 8h às 11h'},
+    {n:'Evangelização Infantojuvenil',d:'De 2 a 13 anos por faixa etária; a partir de 14 anos, Mocidade. Matrícula presencial.',
+     h:[{dias:[1],de:'14:00',ate:'20:30'}],
+     txt:'Segundas-feiras · tarde e noite'}
+  ],
+  depoe:[
+    {dia:'Segunda, quarta e sexta',f:['14h às 15h30','19h15 às 21h']},
+    {dia:'Terça e quinta',f:['10h às 11h30','14h às 15h30','19h15 às 21h']}
+  ],
+  salao:[
+    {dia:'Segunda, quarta e sexta',f:['14h','19h30']},
+    {dia:'Terça e quinta',f:['10h','14h','19h30']}
+  ],
+  avisos:[
+    {d:'2026-09-22',t:'Setembro Amarelo na casa',c:'Durante todo o mês, as palestras de terça à noite tratam de acolhimento e valorização da vida. Entrada livre, sem inscrição.'},
+    {d:'2026-09-15',t:'Curso de Introdução à Doutrina Espírita',c:'As matrículas do curso do meio do ano seguem abertas até o fim de setembro. Quem entrar agora acompanha o conteúdo normalmente.'},
+    {d:'2026-09-08',t:'Campanha do agasalho',c:'Recebemos roupas e calçados em bom estado na secretaria, de segunda a sexta. A entrega às famílias acontece aos sábados de manhã.'}
+  ],
+  materias:[
+    {id:'sabado',t:'O que acontece no sábado de manhã',r:'A assistência às famílias e às pessoas em situação de rua não é só entrega de material.',
+     c:`<p>Muita gente sabe que existe assistência social no sábado, mas poucos conhecem a extensão do trabalho. Ele começa às 8h e vai até às 11h, e envolve dezenas de voluntários.</p>
+     <h4>Não é só entregar</h4>
+     <p>Quem vem retirar roupa participa antes de uma palestra e de uma roda de conversa, enquanto aguarda. A roda existe para que a pessoa tenha onde colocar o que está vivendo — muitas vezes é a única vez na semana em que ela é ouvida sem pressa.</p>
+     <p>A retirada de roupas respeita um intervalo de 60 dias. Não é burocracia: é a forma de garantir que o acervo alcance o maior número de famílias.</p>
+     <h4>Gestantes</h4>
+     <p>A casa apoia gestantes com enxoval. Para receber, a futura mãe participa de um encontro sobre maternidade, educação dos filhos e a importância da vida religiosa em família.</p>
+     <h4>Cesta básica e contrapartida</h4>
+     <p>Para receber cesta básica todos os meses, a família se compromete a frequentar um curso aos sábados — autoestima, estudo do Evangelho ou customização criativa. A ideia não é exigir, é oferecer caminho: a cesta resolve o mês, o curso ajuda a mudar o ano.</p>
+     <p>Quando alguém não consegue cumprir a frequência por cuidar de muitas pessoas em casa, a situação é analisada e a casa abre exceção. Ninguém é mandado embora por não conseguir vir.</p>`},
+    {id:'assistencias',t:'O que são as assistências espirituais',r:'Do atendimento fraterno ao acompanhamento nos andares superiores.',
+     c:`<p>Quem chega à casa pela primeira vez pode simplesmente assistir a uma palestra, receber o passe e voltar para casa. Não é preciso falar com ninguém, nem se cadastrar.</p>
+     <p>Mas quem está passando por uma dificuldade e quer conversar procura o DEPOE — o Departamento de Orientação e Encaminhamento, que muita gente conhece como atendimento fraterno.</p>
+     <h4>A entrevista</h4>
+     <p>No DEPOE, um atendente escuta a pessoa e entende o que ela está vivendo. A partir dessa conversa, ela é encaminhada para a assistência espiritual adequada ao momento dela. É por isso que a entrevista vem antes: não existe um único caminho para todo mundo.</p>
+     <h4>O cartão</h4>
+     <p>Depois da entrevista, a pessoa recebe o cartão de assistência, que dá acesso aos trabalhos do quarto e do quinto andar, conduzidos pelo DAESP.</p>
+     <p>Tudo é gratuito, do começo ao fim. Nunca se cobra nada por qualquer atendimento da casa.</p>`},
+    {id:'biblioteca',t:'Como pegar um livro emprestado',r:'Mais de mil títulos disponíveis gratuitamente.',
+     c:`<p>A biblioteca da casa tem mais de mil livros e o empréstimo é gratuito para qualquer frequentador.</p>
+     <h4>Como funciona</h4>
+     <p>Basta levar o RG. O livro fica com você por 14 dias e pode ser renovado por mais 14. A renovação é feita na própria biblioteca.</p>
+     <p>Recebemos doação de livros com frequência. Quando temos vários exemplares do mesmo título, encaminhamos os excedentes para outras casas espíritas, para que o material circule.</p>
+     <h4>O que você encontra</h4>
+     <p>As obras da codificação de Allan Kardec, os romances mediúnicos e os títulos de estudo usados nos cursos da casa.</p>`},
+    {id:'ensino',t:'Os cursos da casa e quando abrem as matrículas',r:'Estudo sistematizado, curso de introdução e evangelização infantil. Todos gratuitos.',
+     c:`<p>Todo o ensino da casa é gratuito, do primeiro ao último curso.</p>
+     <h4>Estudo sistematizado do adulto</h4>
+     <p>É o curso anual, dividido em Básico 1, 2 e 3, além do estudo mediúnico. As matrículas abrem em dezembro, seguem por janeiro, e as turmas começam em fevereiro.</p>
+     <h4>Introdução à Doutrina Espírita</h4>
+     <p>Para quem chega no meio do ano e não quer esperar até dezembro. As matrículas abrem em julho, as aulas começam em agosto e ainda é possível entrar até o fim de setembro — o conteúdo inicial é revisto ao longo do curso.</p>
+     <h4>Evangelização infantojuvenil</h4>
+     <p>Acontece às segundas-feiras, à tarde e à noite, para crianças de 2 a 13 anos, divididas por faixa etária. A partir dos 14 anos, a sala da Mocidade. A matrícula é feita presencialmente e a criança passa antes por uma assistência espiritual.</p>
+     <p>Não há apostila. A casa optou por trabalhar sempre com a obra original, para que o estudo não passe pela interpretação de ninguém.</p>`}
+  ],
+  contato:{
+    end:'Rua Alfredo Pujol, 91 — Santana, São Paulo/SP',
+    tel:'(11) 2976-3314', whats:'(11) 95692-4718',
+    email:'manoel.bento@gemb.com.br', pix:'63.074.710/0001-86',
+    youtube:'https://www.youtube.com/c/GEMBGrupoEspíritaManoelBento'
+  }
+};
+
+const SEM=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const SEMC=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+const agora=()=>new Date();
+const min=s=>{const[a,b]=s.split(':').map(Number);return a*60+b;};
+const dt=iso=>{const[a,m,d]=iso.split('-').map(Number);return new Date(a,m-1,d);};
+const hojeISO=()=>{const n=agora();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 10:00 vira "10h" e 19:30 vira "19h30" — como as pessoas falam
+const hora=s=>s.endsWith(':00')?s.slice(0,-3)+'h':s.replace(':','h');
+
+function aberto(s){
+  const n=agora(),dia=n.getDay(),m=n.getHours()*60+n.getMinutes();
+  return s.h.some(f=>f.dias.includes(dia)&&m>=min(f.de)&&m<min(f.ate));
+}
+function fechaAs(s){
+  const n=agora(),dia=n.getDay(),m=n.getHours()*60+n.getMinutes();
+  const f=s.h.find(x=>x.dias.includes(dia)&&m>=min(x.de)&&m<min(x.ate));
+  return f?hora(f.ate):null;
+}
+function fraseHoje(){
+  const n=agora(),ini=new Date(n.getFullYear(),0,0);
+  return D.frases[Math.floor((n-ini)/86400000)%D.frases.length];
+}
+function palestrasDe(iso){return D.palestras.filter(p=>p.d===iso);}
+function jaPassou(p){
+  const n=agora();
+  if(p.d!==hojeISO())return dt(p.d)<new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  return min(p.h) < n.getHours()*60+n.getMinutes();
+}
+function proxima(){
+  const n=agora();
+  for(const p of D.palestras){
+    const d=dt(p.d),[h,m]=p.h.split(':').map(Number);
+    d.setHours(h,m,0,0);
+    if(d>n)return{...p,q:d};
+  }
+  return null;
+}
+function ic(nome,t=26){
+  const p={
+    calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/>',
+    coracao:'<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l8.8 8.8 8.8-8.8a5 5 0 0 0 0-7.1z"/>',
+    relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    porta:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8"/><path d="M14 3v18M18 8l4 4-4 4M22 12h-8"/>',
+    livro:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 17h16"/>',
+    mao:'<path d="M12 21a8 8 0 0 0 8-8V8a2 2 0 0 0-4 0M16 8V5a2 2 0 0 0-4 0v3M12 8V4a2 2 0 0 0-4 0v9"/><path d="M8 13l-2 2a2 2 0 0 0 0 3l3 3"/>',
+    sino:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    alerta:'<path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>',
+    video:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>',
+    mapa:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+    copiar:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+    share:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4M12 2v14"/>',
+    som:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    parar:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+    seta:'<path d="M9 6l6 6-6 6"/>',
+    volta:'<path d="M15 6l-6 6 6 6"/>',
+    ok:'<path d="M20 6 9 17l-5-5"/>'
+  }[nome]||'';
+  return `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+
+/* ========================= TELAS ========================= */
+const T={};
+
+T.inicio=()=>{
+  const n=agora(), iso=hojeISO(), pHoje=palestrasDe(iso), f=fraseHoje();
+  const prox=proxima();
+  let h='';
+
+  /* Faixa "agora" — o diferencial deste modelo: responde "posso ir agora?" */
+  h+=`<section class="agora">
+    <div class="cab"><span>Hoje na casa</span><span>${String(n.getHours()).padStart(2,'0')}h${String(n.getMinutes()).padStart(2,'0')}</span></div>
+    <div class="corpo">
+      <div class="dataHoje">${SEM[n.getDay()].charAt(0).toUpperCase()+SEM[n.getDay()].slice(1)}, ${n.getDate()} de ${MES[n.getMonth()]}</div>
+      <div class="relogio">${prox && prox.d===iso ? 'A próxima palestra é às '+hora(prox.h)+'.' : (pHoje.length? 'As palestras de hoje já aconteceram.' : 'Não há palestra pública hoje.')}</div>
+      ${D.servicos.slice(0,4).map(s=>{
+        const ab=aberto(s), ate=fechaAs(s);
+        return `<div class="linha-estado">
+          <span class="marca ${ab?'sim':'nao'}">${ab?'Aberto':'Fechado'}</span>
+          <span><b>${esc(s.n)}</b>${ab&&ate?' — até às '+ate:''}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  </section>`;
+
+  h+=`<button class="btn ouvir" onclick="lerTela(this)">${ic('som',24)} Ouvir esta tela</button>`;
+
+  /* Palestras do dia, todas */
+  h+=`<h3 class="sec">Palestras de hoje · Salão da Paz</h3>`;
+  if(pHoje.length===0){
+    h+=`<div class="bloco"><p>Hoje não há palestra pública. Veja a programação completa no menu, em Palestras.</p></div>`;
+  } else {
+    pHoje.forEach(p=>{
+      const passou=jaPassou(p);
+      h+=`<article class="palestra-hoje ${passou?'passou':''}">
+        <div class="hora"><b>${hora(p.h)}</b><small>${passou?'Encerrada':'Hoje'}</small></div>
+        <div class="info">
+          <div class="tema">${esc(p.tema)}</div>
+          <div class="quem">${esc(p.quem)}<br>${esc(p.livro)}</div>
+        </div>
+      </article>`;
+      if(p.amarelo) h+=blocoCVV();
+    });
+    h+=`<div class="bloco"><p style="font-size:.92em">Entrada livre. Não precisa se inscrever, não precisa avisar ninguém e nada é cobrado.</p></div>`;
+  }
+
+  /* Frase */
+  h+=`<h3 class="sec">Frase de hoje</h3>
+  <div class="frase">
+    <q>${esc(f.t)}</q>
+    <div class="fonte">${esc(f.f)}</div>
+  </div>
+  <button class="btn vazio" onclick="compartilhar()">${ic('share',24)} Enviar pelo WhatsApp</button>`;
+
+  /* Aviso mais recente */
+  const a=D.avisos[0];
+  h+=`<h3 class="sec">Último aviso</h3>
+  <div class="bloco ambar">
+    <div style="font-size:.76em;color:var(--tinta2);margin-bottom:5px">${dataCurta(a.d)}</div>
+    <b style="display:block;font-size:1.02em;margin-bottom:6px">${esc(a.t)}</b>
+    <p style="font-size:.9em;line-height:1.55">${esc(a.c)}</p>
+  </div>
+  <button class="btn vazio" onclick="ir('avisos')">${ic('sino',24)} Ver todos os avisos</button>`;
+
+  /* Atalhos rápidos */
+  h+=`<h3 class="sec">Atalhos</h3>
+  <button class="btn cheio" onclick="ligar()">${ic('relogio',24)} Ligar para a casa</button>
+  <button class="btn vazio" onclick="mapa()">${ic('mapa',24)} Como chegar</button>`;
+
+  h+=rodape();
+  return h;
+};
+
+T.menu=()=>{
+  const itens=[
+    ['palestras','calendario','Palestras','Programação do mês, tema e palestrante'],
+    ['atendimento','coracao','Atendimento fraterno','Horários e como funciona'],
+    ['servicos','relogio','Horários e serviços','Biblioteca, bazar, café, secretaria'],
+    ['primeira','porta','Primeira vez aqui?','O que esperar da sua visita'],
+    ['casa','livro','Conheça a casa','Como cada trabalho funciona'],
+    ['doar','mao','Doações e campanhas','PIX, itens aceitos e associado'],
+    ['avisos','sino','Avisos','Tudo o que a casa comunicou'],
+    ['lembretes','alerta','Meus lembretes','Escolha o que quer ser avisado'],
+    ['videos','video','Palestras em vídeo','Assista no canal da casa']
+  ];
+  return `<h2 class="tit">Menu</h2>
+  <p class="sub">Toque no assunto que você procura.</p>
+  <div class="lista-menu">
+    ${itens.map(([r,i,t,s])=>`
+      <button class="item-menu" onclick="ir('${r}')">
+        <span class="ic">${ic(i,26)}</span>
+        <span class="txt"><b>${t}</b><small>${s}</small></span>
+        <span class="seta">${ic('seta',26)}</span>
+      </button>`).join('')}
+  </div>
+  ${rodape()}`;
+};
+
+T.palestras=()=>{
+  let h=`<h2 class="tit">Palestras públicas</h2>
+  <p class="sub">Salão da Paz. Entrada livre, sem inscrição e sem custo. Não é preciso confirmar presença.</p>
+  <button class="btn ouvir" onclick="lerTela(this)">${ic('som',24)} Ouvir esta tela</button>
+
+  <h3 class="sec">Horários fixos</h3>
+  <div class="bloco">
+    <table class="hor"><tbody>
+      ${D.salao.map(s=>`<tr><td>${s.dia}</td><td>${s.f.join(' · ')}</td></tr>`).join('')}
+    </tbody></table>
+  </div>
+
+  <div class="bloco azul">
+    <b style="display:block;margin-bottom:6px">Se houver mudança, muda o palestrante</b>
+    <p style="font-size:.92em;line-height:1.5">O tema anunciado é sempre mantido. Na falta do palestrante, o próprio dirigente do trabalho conduz a leitura e a conversa.</p>
+  </div>
+
+  <h3 class="sec">Programação</h3>`;
+
+  const iso=hojeISO();
+  let ultimo=null;
+  D.palestras.filter(p=>p.d>=iso).forEach(p=>{
+    if(p.d!==ultimo){
+      const d=dt(p.d);
+      const marca = p.d===iso ? 'HOJE' : `${SEMC[d.getDay()]} · ${d.getDate()} de ${MES[d.getMonth()]}`;
+      h+=`<h3 class="sec" style="margin-top:22px">${marca}</h3>`;
+      ultimo=p.d;
+    }
+    const passou=jaPassou(p);
+    h+=`<article class="palestra-hoje ${passou?'passou':''}">
+      <div class="hora"><b>${hora(p.h)}</b>${passou?'<small>Encerrada</small>':''}</div>
+      <div class="info">
+        <div class="tema">${esc(p.tema)}</div>
+        <div class="quem">${esc(p.quem)}<br>${esc(p.livro)}</div>
+      </div>
+    </article>`;
+    if(p.amarelo) h+=blocoCVV();
+  });
+  return h;
+};
+
+T.atendimento=()=>`
+  <h2 class="tit">Atendimento fraterno</h2>
+  <p class="sub">DEPOE — Departamento de Orientação e Encaminhamento.</p>
+  <button class="btn ouvir" onclick="lerTela(this)">${ic('som',24)} Ouvir esta tela</button>
+
+  <div class="bloco azul">
+    <b style="display:block;font-size:1.06em;margin-bottom:6px">Não precisa marcar hora</b>
+    <p style="line-height:1.55">O atendimento é por ordem de chegada. Você retira uma senha no local. Basta chegar dentro do horário abaixo.</p>
+  </div>
+
+  <h3 class="sec">Horários de atendimento</h3>
+  <div class="bloco">
+    <table class="hor"><tbody>
+      ${D.depoe.map(s=>`<tr><td>${s.dia}</td><td>${s.f.join('<br>')}</td></tr>`).join('')}
+    </tbody></table>
+  </div>
+
+  <h3 class="sec">Como funciona</h3>
+  <ol class="passos">
+    <li><div><b>Você conversa</b><span>Um atendente escuta o que você está vivendo, sem pressa e sem julgamento. A conversa é reservada.</span></div></li>
+    <li><div><b>Você é encaminhado</b><span>A partir dessa conversa, você é orientado para a assistência espiritual adequada ao seu momento. Não existe um caminho único para todo mundo.</span></div></li>
+    <li><div><b>Você recebe o cartão</b><span>Com o cartão de assistência, você passa a ter acesso aos trabalhos do quarto e do quinto andar.</span></div></li>
+  </ol>
+
+  <div class="bloco verde">
+    <p style="line-height:1.55"><b>Tudo é gratuito.</b> A casa nunca cobra por palestra, passe, atendimento, curso ou assistência.</p>
+  </div>
+
+  <h3 class="sec">Se você só quer assistir</h3>
+  <div class="bloco">
+    <p style="line-height:1.6">Não é preciso passar pelo atendimento fraterno. Você pode ir direto ao Salão da Paz, assistir à palestra, receber o passe e voltar para casa. Ninguém vai pedir seu nome nem seus dados.</p>
+  </div>
+
+  ${blocoCVV()}
+  ${rodape()}`;
+
+T.servicos=()=>{
+  let h=`<h2 class="tit">Horários e serviços</h2>
+  <p class="sub">O que está aberto agora e o horário de cada espaço da casa.</p>
+  <button class="btn ouvir" onclick="lerTela(this)">${ic('som',24)} Ouvir esta tela</button>`;
+  D.servicos.forEach(s=>{
+    const ab=aberto(s), ate=fechaAs(s);
+    h+=`<article class="bloco">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px">
+        <b style="font-size:1.06em;line-height:1.25;min-width:0;overflow-wrap:anywhere">${esc(s.n)}</b>
+        <span class="marca ${ab?'sim':'nao'}">${ab?'Aberto agora':'Fechado agora'}</span>
+      </div>
+      ${ab&&ate?`<p style="font-size:.86em;color:var(--verde);font-weight:700;margin-bottom:8px">Fecha às ${ate}</p>`:''}
+      <p style="font-size:.9em;color:var(--tinta2);line-height:1.5;margin-bottom:10px">${esc(s.d)}</p>
+      <div style="font-weight:700;font-size:.92em">${s.txt}</div>
+      ${s.conf?'<p style="font-size:.76em;color:var(--ambar);font-weight:700;margin-top:6px">Horário a confirmar com a secretaria</p>':''}
+    </article>`;
+  });
+  h+=rodape();
+  return h;
+};
+
+T.primeira=()=>`
+  <h2 class="tit">Primeira vez aqui?</h2>
+  <p class="sub">Você não precisa saber de nada para entrar. Mas se quiser saber antes, é isto que acontece.</p>
+  <button class="btn ouvir" onclick="lerTela(this)">${ic('som',24)} Ouvir esta tela</button>
+
+  <div class="bloco azul">
+    <p style="line-height:1.6"><b>Você não precisa avisar ninguém, não precisa se inscrever e não paga nada.</b> Basta chegar alguns minutos antes do horário e entrar.</p>
+  </div>
+
+  <h3 class="sec">Como é a reunião pública</h3>
+  <ol class="passos">
+    <li><div><b>Prece inicial</b><span>A reunião começa com uma prece curta. Você não precisa falar nada nem repetir nada.</span></div></li>
+    <li><div><b>Leitura do Evangelho</b><span>Lê-se uma passagem do Evangelho segundo o Espiritismo, que serve de base para a conversa do dia.</span></div></li>
+    <li><div><b>Palestra</b><span>Dura cerca de 40 minutos. O tema e o palestrante do dia estão sempre publicados aqui no aplicativo.</span></div></li>
+    <li><div><b>Passe</b><span>Ao final, quem desejar recebe o passe. É rápido, feito de pé, sem contato físico e sem necessidade de falar sobre a sua vida.</span></div></li>
+    <li><div><b>Água fluidificada</b><span>Fica disponível para quem quiser. Tomar ou não é escolha sua.</span></div></li>
+  </ol>
+
+  <h3 class="sec">Dúvidas comuns</h3>
+  <div class="bloco">
+    <div class="pergunta"><b>Preciso ser espírita?</b><span>Não. A reunião é aberta a qualquer pessoa, de qualquer religião.</span></div>
+    <div class="pergunta"><b>Preciso me vestir de alguma forma?</b><span>Não existe regra de roupa. Venha confortável.</span></div>
+    <div class="pergunta"><b>Vão me pedir dinheiro?</b><span>Não. Nada é cobrado em nenhum momento.</span></div>
+    <div class="pergunta"><b>Posso levar criança?</b><span>Pode. Às segundas-feiras há também a evangelização infantil, em salas por faixa etária.</span></div>
+    <div class="pergunta"><b>Vou ter que falar em público?</b><span>Nunca. Ninguém é chamado nem identificado.</span></div>
+    <div class="pergunta"><b>Onde eu estaciono?</b><span>A casa fica na Rua Alfredo Pujol, 91, em Santana. Use o botão "Como chegar" abaixo.</span></div>
+  </div>
+
+  <button class="btn cheio" onclick="ir('palestras')">${ic('calendario',24)} Ver a palestra de hoje</button>
+  <button class="btn vazio" onclick="mapa()">${ic('mapa',24)} Como chegar</button>
+  ${rodape()}`;
+
+T.casa=()=>{
+  let h=`<h2 class="tit">Conheça a casa</h2>
+  <p class="sub">Textos sobre como cada trabalho funciona de verdade, por dentro.</p>`;
+  D.materias.forEach(m=>{
+    h+=`<button class="materia" onclick="ir('texto/${m.id}')">
+      <b>${esc(m.t)}</b><p>${esc(m.r)}</p>
+      <div class="vai">Ler o texto completo &rarr;</div>
+    </button>`;
+  });
+  return h;
+};
+
+T.texto=id=>{
+  const m=D.materias.find(x=>x.id===id);
+  if(!m) return `<h2 class="tit">Texto não encontrado</h2><button class="btn cheio" onclick="ir('casa')">Voltar para a lista</button>`;
+  return `<h2 class="tit">${esc(m.t)}</h2>
+  <p class="sub">${esc(m.r)}</p>
+  <button class="btn ouvir" onclick="lerTela(this)">${ic('som',24)} Ouvir este texto</button>
+  <div class="texto">${m.c}</div>
+  <button class="btn vazio" style="margin-top:22px" onclick="ir('casa')">${ic('livro',24)} Ver outros textos</button>`;
+};
+
+T.doar=()=>`
+  <h2 class="tit">Doações</h2>
+  <p class="sub">A casa é mantida por quem frequenta. Toda contribuição é voluntária.</p>
+
+  <div class="bloco ambar">
+    <div style="font-size:.7em;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ambar);margin-bottom:6px">Campanha deste mês</div>
+    <b style="display:block;font-size:1.1em;margin-bottom:8px">Campanha do agasalho</b>
+    <p style="font-size:.92em;line-height:1.55">Recebemos roupas e calçados em bom estado na secretaria, de segunda a sexta. A entrega às famílias acontece aos sábados de manhã.</p>
+  </div>
+
+  <h3 class="sec">Contribuição por PIX</h3>
+  <div class="pix">
+    <small>Chave PIX · CNPJ</small>
+    <code id="chave">${D.contato.pix}</code>
+  </div>
+  <button class="btn cheio" onclick="copiarPix()">${ic('copiar',24)} Copiar chave PIX</button>
+
+  <h3 class="sec">Torne-se associado</h3>
+  <div class="bloco">
+    <p style="line-height:1.6;margin-bottom:14px">O associado contribui com um valor mensal fixo, que ajuda na manutenção da casa e nas obras de assistência social.</p>
+    <button class="btn vazio" style="margin-bottom:0" onclick="msg('No aplicativo final, este botão abre o formulário de associado')">${ic('coracao',24)} Quero ser associado</button>
+  </div>
+
+  <h3 class="sec">O que a casa recebe</h3>
+  <div class="bloco">
+    ${['Roupas e calçados em bom estado','Alimentos não perecíveis','Fraldas e itens de higiene','Utensílios domésticos','Livros para a biblioteca']
+      .map(x=>`<div class="linha-estado"><span style="color:var(--verde)">${ic('ok',22)}</span><span>${x}</span></div>`).join('')}
+    <p style="font-size:.86em;color:var(--tinta2);margin-top:12px;padding-top:12px;border-top:2px solid var(--linha)">
+      Entregas na secretaria, de segunda a sexta, das 8h às 21h. A casa não recebe imóveis.
+    </p>
+  </div>
+  ${rodape()}`;
+
+T.avisos=()=>{
+  let h=`<h2 class="tit">Avisos</h2><p class="sub">Tudo o que a casa comunicou recentemente, para quem perdeu.</p>`;
+  D.avisos.forEach(a=>{
+    h+=`<article class="bloco">
+      <div style="font-size:.76em;color:var(--tinta2);margin-bottom:6px">${dataCurta(a.d)}</div>
+      <b style="display:block;font-size:1.04em;margin-bottom:8px">${esc(a.t)}</b>
+      <p style="font-size:.92em;color:var(--tinta2);line-height:1.55">${esc(a.c)}</p>
+    </article>`;
+  });
+  return h;
+};
+
+/* Lembretes — sem cadastro, guardados só no aparelho */
+const LEMBRETES=[
+  {id:'frase',t:'Frase do dia',s:'Todos os dias, de manhã'},
+  {id:'noite',t:'Palestra da noite',s:'Aviso uma hora antes, às 18h30'},
+  {id:'agua',t:'Tomar a água fluidificada',s:'Um aviso por dia, no horário que você escolher'},
+  {id:'entrevista',t:'Meu cartão de entrevista',s:'Lembrete no dia da sua assistência'},
+  {id:'campanha',t:'Campanhas da casa',s:'Só enquanto houver campanha aberta'}
+];
+let ligados={frase:true,noite:false,agua:false,entrevista:false,campanha:true};
+
+T.lembretes=()=>`
+  <h2 class="tit">Meus lembretes</h2>
+  <p class="sub">Escolha o que você quer que o aplicativo avise. Nada aqui pede seu nome nem seus dados: fica guardado só no seu celular.</p>
+  ${LEMBRETES.map(l=>`
+    <button class="switch ${ligados[l.id]?'on':''}" onclick="trocarLembrete('${l.id}')"
+            aria-pressed="${ligados[l.id]}">
+      <span class="cx">${ic('ok',22)}</span>
+      <span class="t"><b>${l.t}</b><small>${l.s}</small></span>
+      <span class="estadoTxt">${ligados[l.id]?'Ligado':'Desligado'}</span>
+    </button>`).join('')}
+  <div class="bloco" style="margin-top:16px">
+    <p style="font-size:.88em;color:var(--tinta2);line-height:1.55">Você pode ligar e desligar quando quiser. O aplicativo nunca envia mais de dois avisos por semana, além dos que você escolheu aqui.</p>
+  </div>`;
+
+T.videos=()=>`
+  <h2 class="tit">Palestras em vídeo</h2>
+  <p class="sub">A casa transmite ao vivo pelo canal no YouTube e mantém as palestras gravadas por lá.</p>
+  <div class="bloco azul">
+    <b style="display:block;margin-bottom:8px">Transmissões ao vivo</b>
+    <table class="hor"><tbody>
+      <tr><td>Domingo</td><td>16h15</td></tr>
+      <tr><td>Segunda-feira</td><td>20h</td></tr>
+    </tbody></table>
+  </div>
+  <button class="btn cheio" onclick="abrirYoutube()">${ic('video',24)} Abrir o canal da casa</button>
+  <div class="bloco">
+    <p style="font-size:.9em;line-height:1.6;color:var(--tinta2)">O canal é mantido pela equipe de comunicação da casa. O aplicativo apenas leva você até lá — os vídeos continuam no YouTube.</p>
+  </div>
+  ${rodape()}`;
+
+/* ---------- pedaços reutilizados ---------- */
+function blocoCVV(){
+  return `<div class="bloco ambar" style="margin-top:8px">
+    <b style="display:block;margin-bottom:6px">Setembro Amarelo</b>
+    <p style="font-size:.9em;line-height:1.55">Se você está passando por um momento difícil, procure ajuda. O CVV atende de graça, 24 horas por dia, pelo telefone <b>188</b>. Em emergência, procure um serviço de saúde.</p>
+  </div>`;
+}
+function dataCurta(iso){
+  const d=dt(iso);
+  return `${SEMC[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`;
+}
+function rodape(){
+  const c=D.contato;
+  return `<div class="contato">
+    <b>Grupo Espírita Manoel Bento</b>
+    <p>${c.end}<br>
+       Telefone: <a href="tel:1129763314">${c.tel}</a><br>
+       WhatsApp: <a href="#" onclick="msg('Abriria o WhatsApp da casa');return false">${c.whats}</a><br>
+       <a href="mailto:${c.email}">${c.email}</a></p>
+    <button class="btn vazio" style="margin-bottom:0" onclick="mapa()">${ic('mapa',24)} Como chegar</button>
+  </div>`;
+}
+
+/* ========================= Navegação ========================= */
+function ir(r){ location.hash='#/'+r; }
+
+function barraVolta(rota){
+  const alvo=document.getElementById('barraVolta');
+  if(rota==='inicio'||rota==='menu'){alvo.innerHTML='';return;}
+  const destino = rota.startsWith('texto/') ? 'casa' : 'menu';
+  const txt = destino==='casa' ? 'Voltar para os textos' : 'Voltar para o menu';
+  alvo.innerHTML=`<div class="volta"><button onclick="ir('${destino}')">${ic('volta',22)} ${txt}</button></div>`;
+}
+
+function rotear(){
+  pararLeitura();
+  const bruto=(location.hash||'#/inicio').replace('#/','');
+  const [nome,param]=bruto.split('/');
+  const fn = T[nome] || T.inicio;
+  document.getElementById('conteudo').innerHTML = param ? fn(param) : fn();
+  barraVolta(bruto);
+  document.getElementById('portaInicio').classList.toggle('ativa', nome==='inicio');
+  document.getElementById('portaMenu').classList.toggle('ativa', nome!=='inicio');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',rotear);
+
+/* ========================= Ações ========================= */
+let tmp;
+function msg(t){
+  const e=document.getElementById('aviso');
+  e.textContent=t;e.classList.add('ver');
+  clearTimeout(tmp);tmp=setTimeout(()=>e.classList.remove('ver'),3200);
+}
+
+function copiarPix(){
+  const k=D.contato.pix;
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(k).then(()=>msg('Chave PIX copiada')).catch(selPix);
+  } else selPix();
+}
+function selPix(){
+  const el=document.getElementById('chave');
+  if(!el)return;
+  const r=document.createRange();r.selectNodeContents(el);
+  const s=getSelection();s.removeAllRanges();s.addRange(r);
+  msg('Chave selecionada — toque e segure para copiar');
+}
+
+function compartilhar(){
+  const f=fraseHoje();
+  const t=`"${f.t}"\n${f.f}\n\nGrupo Espírita Manoel Bento`;
+  if(navigator.share) navigator.share({text:t}).catch(()=>{});
+  else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+function mapa(){
+  window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Rua Alfredo Pujol, 91, Santana, São Paulo'),'_blank');
+}
+function ligar(){ window.location.href='tel:1129763314'; }
+function abrirYoutube(){ window.open(D.contato.youtube,'_blank'); }
+
+function trocarLembrete(id){
+  ligados[id]=!ligados[id];
+  rotear();
+  msg(ligados[id]?'Lembrete ligado':'Lembrete desligado');
+}
+
+/* ---------- Leitura em voz alta ---------- */
+let lendo=false;
+function lerTela(botao){
+  if(!('speechSynthesis' in window)){ msg('Este aparelho não lê em voz alta'); return; }
+  if(lendo){ pararLeitura(); return; }
+  const area=document.getElementById('conteudo').cloneNode(true);
+  area.querySelectorAll('button').forEach(b=>b.remove());
+  const texto=area.innerText.replace(/\s+/g,' ').trim();
+  if(!texto){ msg('Nada para ler nesta tela'); return; }
+  const fala=new SpeechSynthesisUtterance(texto);
+  fala.lang='pt-BR'; fala.rate=0.92;
+  fala.onend=()=>{lendo=false;rotularLeitura();};
+  speechSynthesis.cancel();
+  speechSynthesis.speak(fala);
+  lendo=true; rotularLeitura();
+  msg('Lendo em voz alta');
+}
+function pararLeitura(){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  lendo=false; rotularLeitura();
+}
+function rotularLeitura(){
+  document.querySelectorAll('.btn.ouvir').forEach(b=>{
+    b.innerHTML = lendo ? ic('parar',24)+' Parar a leitura' : ic('som',24)+' Ouvir esta tela';
+  });
+}
+
+/* ---------- Ajustes de leitura ---------- */
+const ESCALAS=[1,1.12,1.26,1.42];
+let iEsc=0, contraste=false;
+function mudarLetra(passo){
+  const novo=iEsc+passo;
+  if(novo<0){ msg('Já está no menor tamanho'); return; }
+  if(novo>=ESCALAS.length){ msg('Já está no maior tamanho'); return; }
+  iEsc=novo;
+  document.documentElement.style.setProperty('--esc',ESCALAS[iEsc]);
+  msg(iEsc===0?'Tamanho normal':`Letra ${iEsc+1} de ${ESCALAS.length}`);
+}
+function trocarContraste(){
+  contraste=!contraste;
+  document.body.classList.toggle('alto-contraste',contraste);
+  document.getElementById('btnContraste').classList.toggle('on',contraste);
+  msg(contraste?'Alto contraste ligado':'Alto contraste desligado');
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') pararLeitura(); });
+
+rotear();
+</script>
+</body>
+</html>

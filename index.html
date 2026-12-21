@@ -1336,16 +1336,22 @@ telas['primeira-vez']=()=>{
 };
 
 telas.doacoes=()=>{
-  return `<h2 class="titulo">Doações</h2>
-  <p class="subtitulo">A casa é mantida por quem frequenta. Toda contribuição é voluntária.</p>
+  let html=`<h2 class="titulo">Doações</h2>
+  <p class="subtitulo">A casa é mantida por quem frequenta. Toda contribuição é voluntária.</p>`;
 
-  <div class="cartao entra" style="border-color:var(--ambar);border-width:2px;background:var(--ambar-claro)">
-    <div style="font-size:0.866em;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ambar);margin-bottom:6px">Campanha deste mês</div>
-    <h3 style="font-family:'Bitter',serif;font-size:1.14em;margin-bottom:var(--e2)">Campanha do agasalho</h3>
-    <p style="font-size:0.938em;line-height:1.55">Recebemos roupas e calçados em bom estado na secretaria, de segunda a sexta. A entrega às famílias acontece aos sábados de manhã.</p>
-  </div>
+  /* A campanha vem da planilha de Campanhas: só entra se estiver com SIM e dentro
+     do prazo que a casa marcou. Sem campanha aberta, o bloco não aparece. */
+  const camp=(dados.campanhas||[])[0];
+  if(camp){
+    html+=`<div class="cartao entra" style="border-color:var(--ambar);border-width:2px;background:var(--ambar-claro)">
+      <div style="font-size:0.866em;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ambar);margin-bottom:6px">Campanha aberta</div>
+      <h3 style="font-family:'Bitter',serif;font-size:1.14em;margin-bottom:var(--e2)">${escapar(camp.nome)}</h3>
+      <p style="font-size:0.938em;line-height:1.55">${escapar(camp.texto)}</p>
+      ${camp.itens?`<p style="font-size:0.914em;line-height:1.5;margin-top:var(--e3);padding-top:var(--e3);border-top:1px solid rgba(0,0,0,.14)"><strong>Esta campanha recebe:</strong> ${escapar(camp.itens)}</p>`:''}
+    </div>`;
+  }
 
-  <h3 class="secao entra" style="animation-delay:.06s">Contribuição por PIX</h3>
+  html+=`<h3 class="secao entra" style="animation-delay:.06s">Contribuição por PIX</h3>
   <div class="pix-chave entra" style="animation-delay:.08s">
     <small>Chave PIX · CNPJ</small>
     <code id="chavePix">${dados.contato.pix}</code>
@@ -1370,12 +1376,21 @@ telas.doacoes=()=>{
       <li>${icone('check',22)}<div>Livros para a biblioteca</div></li>
     </ul>
     <p style="font-size:0.914em;color:var(--tinta-media);margin-top:var(--e3);padding-top:var(--e3);border-top:1px solid var(--borda)">
-      Entregas na secretaria, de segunda a sexta, das 8h às 21h.
+      ${horarioDaSecretaria()}
     </p>
   </div>
 
   ${rodapeContato()}`;
+  return html;
 };
+
+/* O horário de entrega sai da planilha de Serviços, para não envelhecer no código. */
+function horarioDaSecretaria(){
+  const sec=(dados.servicos||[]).find(s=>/secretaria/i.test(s.nome||''));
+  return sec && sec.texto
+    ? 'Entregas na secretaria &middot; '+escapar(sec.texto)
+    : 'Entregas na secretaria, no horário de funcionamento.';
+}
 
 telas.materias=()=>{
   let html=`<h2 class="titulo">Conheça a Casa</h2>
@@ -1426,11 +1441,25 @@ const LEMBRETES=[
   {id:'entrevista',titulo:'Meu cartão de entrevista', sub:'No dia e na hora da sua entrevista'},
   {id:'campanha', titulo:'Campanhas da casa',         sub:'Só enquanto houver campanha aberta'}
 ];
-let lembretesLigados={frase:true,noite:false,agua:false,entrevista:false,campanha:true};
+const GUARDA_LEMBRETES='gemb.lembretes';
+let lembretesLigados=(function(){
+  try{ const g=JSON.parse(localStorage.getItem(GUARDA_LEMBRETES)||'null');
+       if(g && typeof g==='object') return g; }catch(e){}
+  return {frase:true,noite:false,agua:false,entrevista:false,campanha:true};
+})();
+function guardarLembretes(){
+  /* guarda só os lembretes que existem hoje na planilha, para o armazenamento
+     não acumular nomes antigos a cada mudança feita pela casa */
+  try{
+    const vivos={};
+    LEMBRETES.forEach(function(l){ vivos[l.id]=!!lembretesLigados[l.id]; });
+    localStorage.setItem(GUARDA_LEMBRETES,JSON.stringify(vivos));
+  }catch(e){}
+}
 
 telas.lembretes=()=>{
   let html=`<h2 class="titulo">Meus Lembretes</h2>
-  <p class="subtitulo">Escolha o que você quer que o aplicativo lembre. Nada aqui pede seu nome nem seus dados: fica guardado só no seu celular.</p>`;
+  <p class="subtitulo">Escolha o que quer ser lembrado e toque no botão no fim da tela. Quem avisa é o calendário do seu próprio celular. Nada aqui pede seu nome nem seus dados.</p>`;
 
   LEMBRETES.forEach((l,i)=>{
     const on=!!lembretesLigados[l.id];
@@ -1442,9 +1471,15 @@ telas.lembretes=()=>{
     </button>`;
   });
 
+  html+=`<button class="btn btn-primario entra" style="animation-delay:.3s;margin-top:var(--e4)" onclick="colocarNoCalendario()">
+    ${icone('calendario',22)} Colocar no calendário do meu celular
+  </button>`;
+
   html+=`<div class="cartao entra" style="animation-delay:.34s;margin-top:var(--e4)">
     <p style="font-size:0.938em;color:var(--tinta-media);line-height:1.6">
-      Você liga e desliga quando quiser. Fora o que escolher aqui, a casa não manda mais de dois avisos por semana.
+      O celular passa a avisar todos os dias no horário, mesmo sem internet e com o aplicativo fechado.
+      Para mudar ou tirar um lembrete depois, basta abrir o calendário do aparelho.
+      O que você escolhe aqui fica guardado só neste celular.
     </p>
   </div>`;
   return html;
@@ -1488,13 +1523,25 @@ function cartaoProxima(p){
   </section>`;
 }
 
+/* Telefone e WhatsApp saem da planilha. Antes o número discado estava fixo no
+   código: a casa trocava o número na planilha, o texto mudava e a ligação ia
+   para o número antigo. */
+function soDigitos(t){ return String(t||'').replace(/\D/g,''); }
+function linkWhats(num){
+  const d=soDigitos(num);
+  if(d.length<10) return '';
+  return 'https://wa.me/'+(d.length<=11?'55'+d:d);
+}
+
 function rodapeContato(){
   const c=dados.contato;
+  const tel=soDigitos(c.telefone);
+  const zap=linkWhats(c.whats);
   return `<div class="contato entra" style="animation-delay:.5s">
     <h4>Grupo Espírita Manoel Bento</h4>
-    <p>${c.endereco}</p>
-    <p>Telefone: <a href="tel:1129763314">${c.telefone}</a><br>
-       WhatsApp: <a href="#" onclick="avisar('Abriria o WhatsApp da casa');return false">${c.whats}</a><br>
+    <p>${escapar(c.endereco||'')}</p>
+    <p>Telefone: ${tel?`<a href="tel:+55${tel}">${escapar(c.telefone)}</a>`:escapar(c.telefone||'')}<br>
+       WhatsApp: ${zap?`<a href="${zap}" target="_blank" rel="noopener">${escapar(c.whats)}</a>`:escapar(c.whats||'')}<br>
        <a href="mailto:${c.email}">${c.email}</a></p>
     <button class="btn btn-secundario" style="margin-top:var(--e4);background:transparent;color:#fff;border-color:rgba(255,255,255,.5)" onclick="abrirMapa()">
       ${icone('mapa',22)} Como chegar
@@ -1654,13 +1701,86 @@ function compartilhar(){
 }
 
 function abrirMapa(){
-  window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Rua Alfredo Pujol, 91, Santana, São Paulo'),'_blank');
+  /* O endereço vem da planilha; o fixo só vale se a planilha não responder. */
+  const end=(dados.contato&&dados.contato.endereco)||'Rua Alfredo Pujol, 91, Santana, São Paulo';
+  window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(end),'_blank');
 }
 
 function trocarLembrete(id){
   lembretesLigados[id]=!lembretesLigados[id];
+  guardarLembretes();
   rotear();
   avisar(lembretesLigados[id]?'Lembrete ligado':'Lembrete desligado');
+}
+
+/* ---------------- Lembretes no calendário do próprio celular ----------------
+   Uma página da internet não consegue avisar ninguém com o aplicativo fechado.
+   Quem sabe fazer isso é o calendário do aparelho. Então o aplicativo monta um
+   arquivo de agenda (.ics) com o que a pessoa escolheu, e o celular passa a
+   lembrar sozinho, todos os dias, mesmo sem internet. */
+function doisDig(n){ return String(n).padStart(2,'0'); }
+function textoIcs(t){
+  return String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+}
+function horaDoLembrete(l){
+  const m=String(l.horario||'').match(/(\d{1,2})\s*[:h]\s*(\d{2})?/);
+  if(!m) return null;
+  const h=+m[1], mi=+(m[2]||0);
+  if(h>23||mi>59) return null;
+  return {h:h, m:mi};
+}
+function montarIcs(){
+  const escolhidos=LEMBRETES.filter(l=>lembretesLigados[l.id]);
+  if(!escolhidos.length) return {erro:'nenhum'};
+  const hoje=agora();
+  const u=new Date();
+  const carimbo=u.getUTCFullYear()+doisDig(u.getUTCMonth()+1)+doisDig(u.getUTCDate())+'T'+
+                doisDig(u.getUTCHours())+doisDig(u.getUTCMinutes())+doisDig(u.getUTCSeconds())+'Z';
+  const linhas=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GEMB//Lembretes//PT-BR','CALSCALE:GREGORIAN'];
+  let quantos=0, semHora=[];
+  escolhidos.forEach(function(l){
+    const hm=horaDoLembrete(l);
+    if(!hm){ semHora.push(l.titulo); return; }
+    const d=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate(),hm.h,hm.m,0);
+    if(d.getTime()<=hoje.getTime()) d.setDate(d.getDate()+1);
+    /* hora local flutuante: o celular usa o fuso dele, que é o que a pessoa quer */
+    const inicio=d.getFullYear()+doisDig(d.getMonth()+1)+doisDig(d.getDate())+'T'+
+                 doisDig(d.getHours())+doisDig(d.getMinutes())+'00';
+    quantos++;
+    linhas.push('BEGIN:VEVENT',
+      'UID:gemb-'+l.id+'-'+u.getTime()+'@gemb',
+      'DTSTAMP:'+carimbo,
+      'DTSTART:'+inicio,
+      'DURATION:PT15M',
+      'RRULE:FREQ=DAILY',
+      'SUMMARY:'+textoIcs(l.titulo),
+      'DESCRIPTION:'+textoIcs(l.sub),
+      'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+textoIcs(l.titulo),'END:VALARM',
+      'END:VEVENT');
+  });
+  linhas.push('END:VCALENDAR');
+  if(!quantos) return {erro:'sem horario'};
+  return {texto:linhas.join('\r\n'), quantos:quantos, semHora:semHora};
+}
+
+function colocarNoCalendario(){
+  const r=montarIcs();
+  if(r.erro==='nenhum'){ avisar('Ligue ao menos um lembrete antes.'); return; }
+  if(r.erro==='sem horario'){ avisar('Os lembretes escolhidos ainda não têm horário definido pela casa.'); return; }
+  const semHora=r.semHora;
+  try{
+    const blob=new Blob([r.texto],{type:'text/calendar;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download='lembretes-gemb.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },5000);
+    avisar(semHora.length
+      ? 'Abra o arquivo para o celular criar os lembretes. Sem horário ainda: '+semHora.join(', ')+'.'
+      : 'Abra o arquivo baixado para o celular criar os lembretes.');
+  }catch(e){
+    avisar('Não foi possível criar o arquivo de lembretes neste aparelho.');
+  }
 }
 
 function atualizarContagem(){
@@ -1672,8 +1792,29 @@ function atualizarContagem(){
 setInterval(atualizarContagem,60000);
 
 /* ---------------- Ajustes de leitura ---------------- */
+const GUARDA_AJUSTES='gemb.ajustes';
 let escalaAtual=1, contrasteAtivo=false;
 const ESCALAS=[1,1.15,1.32];
+
+/* O tamanho da letra e o contraste escolhidos ficam guardados no aparelho.
+   Quem precisa de letra grande não deve ter de pedir de novo a cada visita. */
+(function restaurarAjustes(){
+  try{
+    const a=JSON.parse(localStorage.getItem(GUARDA_AJUSTES)||'null');
+    if(!a) return;
+    if(ESCALAS.indexOf(a.escala)>=0){
+      escalaAtual=a.escala;
+      document.documentElement.style.setProperty('--escala',escalaAtual);
+    }
+    if(a.contraste===true){
+      contrasteAtivo=true;
+      document.body.classList.add('contraste');
+    }
+  }catch(e){}
+})();
+function guardarAjustes(){
+  try{ localStorage.setItem(GUARDA_AJUSTES,JSON.stringify({escala:escalaAtual,contraste:contrasteAtivo})); }catch(e){}
+}
 
 document.getElementById('abrirAjustes').addEventListener('click',abrirAjustes);
 
@@ -1726,11 +1867,13 @@ function fecharAjustes(){
 function definirEscala(i){
   escalaAtual=ESCALAS[i];
   document.documentElement.style.setProperty('--escala',escalaAtual);
+  guardarAjustes();
   abrirAjustes();
 }
 function definirContraste(v){
   contrasteAtivo=v;
   document.body.classList.toggle('contraste',v);
+  guardarAjustes();
   abrirAjustes();
 }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') fecharAjustes(); });

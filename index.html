@@ -60,6 +60,7 @@ body{
 @media(min-width:900px){ body{padding:28px 0} .moldura{min-height:calc(100vh - 56px);border-radius:26px;overflow:hidden} }
 
 /* ---------- Faixa de protótipo ---------- */
+[hidden]{display:none !important}
 .faixa-demo{
   background:var(--ambar-claro);color:var(--ambar);
   font-size:0.858em;font-weight:600;text-align:center;
@@ -497,7 +498,7 @@ table.tabela-horario td:last-child{white-space:normal}
 </head>
 <body>
 <div class="moldura">
-  <div class="faixa-demo" id="faixaOrigem">Versão de testes · lendo as planilhas da casa…</div>
+  <div class="faixa-demo" id="faixaOrigem" hidden></div>
 
   <header class="topo">
     <div class="marca">
@@ -1604,19 +1605,23 @@ function conteudoGuardado(){
   try{ return JSON.parse(localStorage.getItem(GUARDA) || 'null'); }catch(e){ return null; }
 }
 
-/* A faixa do topo diz de onde veio o que está na tela. Serve para a casa
-   saber, de relance, se o que escreveu na planilha já chegou ao aplicativo. */
+/* A faixa do topo não aparece quando está tudo certo: o fiel não precisa saber
+   de onde vem o conteúdo. Ela só surge quando a leitura das planilhas falha, para
+   que ninguém tome por atual uma programação que pode estar velha. Para conferir
+   se o que escreveu já chegou, a casa olha o "Conteúdo atualizado em…" no rodapé. */
 function marcarOrigem(origem){
   const f = document.getElementById('faixaOrigem');
   if(!f) return;
-  if(origem === 'planilha')      f.textContent = 'Versão de testes · conteúdo vindo das planilhas da casa';
-  else if(origem === 'guardado') f.textContent = 'Versão de testes · mostrando o último conteúdo recebido';
-  else                           f.textContent = 'Versão de testes · não foi possível ler as planilhas agora';
+  if(origem === 'planilha'){ f.hidden = true; f.textContent = ''; return; }
+  f.hidden = false;
+  f.textContent = (origem === 'guardado')
+    ? 'Sem conexão agora · mostrando o último conteúdo recebido'
+    : 'Não foi possível ler o conteúdo da casa agora';
 }
 
 async function sincronizar(){
   const guardado = conteudoGuardado();
-  if(guardado){ aplicarConteudo(guardado); marcarOrigem('guardado'); rotear(); }
+  if(guardado){ aplicarConteudo(guardado); rotear(); }
   try{
     const novo = await buscarConteudo(agora().toISOString().slice(0,10));
     aplicarConteudo(novo);

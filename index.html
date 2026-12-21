@@ -1150,12 +1150,6 @@ telas.palestras=()=>{
 
   html+=cartaoProxima(proximaPalestra());
 
-  if(dados.contato.aovivo){
-    html+=`<a class="btn btn-aovivo entra" style="animation-delay:.04s" href="${dados.contato.aovivo}" target="_blank" rel="noopener">
-      ${icone('aovivo',24)} Palestras ao vivo agora
-    </a>`;
-  }
-
   html+=`<h3 class="secao entra" style="animation-delay:.05s">Palestras públicas</h3>`;
 
   html+=`<div class="cartao entra">
@@ -1172,12 +1166,35 @@ telas.palestras=()=>{
     <p>O tema anunciado é sempre mantido. Na ausência do palestrante, o próprio dirigente do trabalho conduz a leitura e a conversa.</p>
   </div>`;
 
-  html+=`<h3 class="secao entra" style="animation-delay:.1s">Programação</h3>`;
+  /* A casa pediu o canal aqui: logo depois do aviso de troca de palestrante
+     e antes da programação, que fica por último. */
+  html+=`<h3 class="secao entra" style="animation-delay:.08s">Palestras em vídeo</h3>
+  <p class="entra" style="animation-delay:.1s;font-size:.95em;color:var(--tinta-media);line-height:1.6;margin-bottom:var(--e4)">
+    Quem não puder vir, ou quiser rever uma palestra, encontra as gravações no canal da casa.
+  </p>`;
+
+  if(dados.contato.aovivo){
+    html+=`<a class="btn btn-aovivo entra" style="animation-delay:.12s" href="${dados.contato.aovivo}" target="_blank" rel="noopener">
+      ${icone('aovivo',24)} Palestras ao vivo agora
+    </a>`;
+  }
+
+  if(dados.contato.youtube){
+    html+=`<a class="btn btn-secundario entra" style="animation-delay:.14s" href="${dados.contato.youtube}" target="_blank" rel="noopener">
+      ${icone('video',22)} Abrir o canal da casa
+    </a>`;
+  } else {
+    html+=`<button class="btn btn-secundario entra pendente" style="animation-delay:.14s" onclick="avisar('O endereço do canal no YouTube ainda vai ser preenchido na planilha de Configurações. Quando estiver lá, este botão abre o canal.')">
+      ${icone('video',22)} Abrir o canal da casa
+    </button>`;
+  }
+
+  html+=`<h3 class="secao entra" style="animation-delay:.18s">Programação</h3>`;
 
   const hojeStr=agora().toISOString().slice(0,10);
   const futuras=(dados.palestras||[]).filter(p=>p.d>=hojeStr);
   if(!futuras.length){
-    html+=`<div class="cartao entra" style="animation-delay:.12s">
+    html+=`<div class="cartao entra" style="animation-delay:.2s">
       <p style="font-size:1em;line-height:1.6">
         <strong>A programação deste mês ainda não foi publicada.</strong><br>
         Os horários acima valem sempre. Assim que a casa divulgar os temas e os palestrantes, eles aparecem aqui.
@@ -1191,7 +1208,7 @@ telas.palestras=()=>{
     const novoDia=p.d!==ultimaData;
     ultimaData=p.d;
     i++;
-    html+=`<article class="item-palestra entra" style="animation-delay:${Math.min(.1+i*.03,.5)}s">
+    html+=`<article class="item-palestra entra" style="animation-delay:${Math.min(.2+i*.03,.56)}s">
       <div class="data" aria-hidden="${novoDia?'false':'true'}">
         ${novoDia?`<div class="dia">${d.getDate()}</div><div class="mes">${MESES[d.getMonth()]}</div><div class="semana">${SEMANA_CURTA[d.getDay()]}</div>`:'<div class="semana">·</div>'}
       </div>
@@ -1206,24 +1223,9 @@ telas.palestras=()=>{
   });
 
   if(dados.contato.avisoPalestras){
-    html+=`<p class="nota-programacao entra" style="animation-delay:.52s">
+    html+=`<p class="nota-programacao entra" style="animation-delay:.58s">
       ${icone('atencao',19)} <span>${escapar(dados.contato.avisoPalestras)}</span>
     </p>`;
-  }
-
-  html+=`<h3 class="secao entra" style="animation-delay:.54s">Palestras em vídeo</h3>
-  <p class="entra" style="animation-delay:.56s;font-size:.95em;color:var(--tinta-media);line-height:1.6;margin-bottom:var(--e4)">
-    Quem não puder vir, ou quiser rever uma palestra, encontra as gravações no canal da casa.
-  </p>`;
-
-  if(dados.contato.youtube){
-    html+=`<a class="btn btn-secundario entra" style="animation-delay:.58s" href="${dados.contato.youtube}" target="_blank" rel="noopener">
-      ${icone('video',22)} Abrir o canal da casa
-    </a>`;
-  } else {
-    html+=`<button class="btn btn-secundario entra pendente" style="animation-delay:.58s" onclick="avisar('O endereço do canal no YouTube ainda vai ser preenchido na planilha de Configurações. Quando estiver lá, este botão abre o canal.')">
-      ${icone('video',22)} Abrir o canal da casa
-    </button>`;
   }
 
   return html;
